@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DDD.OrderManagement.API/DDD.OrderManagement.API.csproj" />
+    <Project Path="src/DDD.OrderManagement.Application/DDD.OrderManagement.Application.csproj" />
+    <Project Path="src/DDD.OrderManagement.Domain/DDD.OrderManagement.Domain.csproj" />
+    <Project Path="src/DDD.OrderManagement.Infrastructure/DDD.OrderManagement.Infrastructure.csproj" />
+  </Folder>
+</Solution>
