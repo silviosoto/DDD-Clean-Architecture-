@@ -1,59 +1,18 @@
 // =============================================================================
-// CONCEPTO DDD: APPLICATION LAYER - DTOs y Commands
+// APPLICATION LAYER: DTOs (Data Transfer Objects)
 // =============================================================================
-// La capa de Aplicación orquesta el flujo de trabajo para casos de uso.
+// DTOs para transferir datos entre capas.
 //
-// COMMANDS: Representan la INTENCIÓN de hacer algo (cambiar estado).
-//   - PlaceOrderCommand: "Quiero crear un pedido"
-//   - AddOrderItemCommand: "Quiero agregar un ítem al pedido"
-//   - CancelOrderCommand: "Quiero cancelar el pedido"
-//
-// DTOs (Data Transfer Objects): Representan los datos que van y vienen de la API.
-//   - Son objetos planos sin lógica de negocio.
-//   - OrderResponse: Lo que devolvemos al cliente HTTP.
-//
-// Lo que hace Application Layer:
-//   1. Recibe Commands/Queries del exterior (API, tests, etc.)
-//   2. Coordina el Dominio (llama métodos del Aggregate)
-//   3. Usa el Repository para persistir o recuperar datos
-//   4. Publica los Domain Events recolectados
-//   5. NO contiene lógica de negocio (eso va en el Dominio)
+// NOTA: Los Commands ahora están en folders específicos (Commands/, Queries/)
+// implementados como MediatR Requests.
+// Este archivo mantiene los Request DTOs y Response DTOs.
 // =============================================================================
 
 namespace DDD.OrderManagement.Application.DTOs;
 
 // =============================================================================
-// COMMANDS: Intenciones del cliente
+// REQUEST DTOs: Datos de entrada desde la API
 // =============================================================================
-
-/// <summary>
-/// Command para crear un nuevo pedido.
-/// Contiene todos los datos necesarios para la operación.
-/// </summary>
-public record PlaceOrderCommand(
-    Guid CustomerId,
-    string Street,
-    string City,
-    string Country,
-    string ZipCode,
-    string? Notes,
-    List<OrderItemRequest> Items
-);
-
-/// <summary>
-/// Command para confirmar un pedido existente.
-/// </summary>
-public record ConfirmOrderCommand(Guid OrderId);
-
-/// <summary>
-/// Command para cancelar un pedido.
-/// </summary>
-public record CancelOrderCommand(Guid OrderId, string Reason);
-
-/// <summary>
-/// Command para marcar un pedido como enviado.
-/// </summary>
-public record ShipOrderCommand(Guid OrderId, string TrackingNumber);
 
 /// <summary>
 /// Datos de un ítem al crear un pedido.
@@ -67,7 +26,7 @@ public record OrderItemRequest(
 );
 
 // =============================================================================
-// DTOs de RESPUESTA: Lo que devolvemos al cliente
+// RESPONSE DTOs: Lo que devolvemos al cliente
 // =============================================================================
 
 /// <summary>

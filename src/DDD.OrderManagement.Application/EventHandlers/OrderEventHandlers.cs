@@ -34,7 +34,7 @@ public class SendOrderConfirmationEmailHandler : IDomainEventHandler<OrderPlaced
     {
         // En producción: llamaríamos a un IEmailService para enviar el email
         _logger.LogInformation(
-            "📧 [EMAIL] Enviando confirmación para pedido {OrderId} al cliente {CustomerId}. Total: {Total}",
+            " [EMAIL] Enviando confirmación para pedido {OrderId} al cliente {CustomerId}. Total: {Total}",
             domainEvent.OrderId,
             domainEvent.CustomerId,
             domainEvent.TotalAmount);

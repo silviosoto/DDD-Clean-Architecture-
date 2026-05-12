@@ -7,11 +7,14 @@
 // Patrón: Extension Method sobre IServiceCollection para organizar el registro.
 // =============================================================================
 
+using DDD.OrderManagement.Application.Behaviors;
 using DDD.OrderManagement.Application.EventHandlers;
 using DDD.OrderManagement.Application.Services;
 using DDD.OrderManagement.Domain.Events;
 using DDD.OrderManagement.Domain.Repositories;
 using DDD.OrderManagement.Infrastructure.Persistence;
+using FluentValidation;
+using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace DDD.OrderManagement.Infrastructure;
@@ -27,10 +30,12 @@ public static class DependencyInjection
         // =====================================================================
         // REPOSITORIES
         // =====================================================================
-        // Registramos la implementación concreta para la interfaz del Dominio.
-        // El Dominio solo conoce IOrderRepository; aquí conectamos la implementación.
-        // Singleton: compartimos el mismo repositorio en memoria durante la vida de la app.
         services.AddSingleton<IOrderRepository, InMemoryOrderRepository>();
+
+        // =====================================================================
+        // CACHING
+        // =====================================================================
+        services.AddMemoryCache();
 
         return services;
     }
@@ -38,11 +43,29 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         // =====================================================================
-        // DOMAIN EVENT HANDLERS
+        // MEDIATR: Registrar todos los handlers desde el assembly
         // =====================================================================
-        // Registramos todos los handlers de Domain Events.
-        // Usamos arrays para que OrderService pueda recibir múltiples handlers.
+        services.AddMediatR(cfg =>
+        {
+            // Registra automáticamente todos los IRequestHandler y INotificationHandler
+            // del assembly que contiene OrderService
+            cfg.RegisterServicesFromAssembly(typeof(OrderService).Assembly);
 
+            // Registrar Behaviors en orden de ejecución (pila)
+            // Se ejecutan: Logging → Validación → Caching
+            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
+            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(CachingBehavior<,>));
+        });
+
+        // =====================================================================
+        // FLUENTVALIDATION: Registrar validadores automáticamente
+        // =====================================================================
+        services.AddValidatorsFromAssembly(typeof(OrderService).Assembly);
+
+        // =====================================================================
+        // DOMAIN EVENT HANDLERS (Mantener patrón existente)
+        // =====================================================================
         services.AddTransient<IDomainEventHandler<OrderPlacedEvent>[]>(sp =>
         [
             sp.GetRequiredService<SendOrderConfirmationEmailHandler>(),
@@ -59,7 +82,7 @@ public static class DependencyInjection
             sp.GetRequiredService<NotifyShipmentHandler>()
         ]);
 
-        // Registramos los handlers concretos
+        // Registrar los handlers concretos
         services.AddTransient<SendOrderConfirmationEmailHandler>();
         services.AddTransient<ReserveInventoryHandler>();
         services.AddTransient<ReleaseInventoryOnCancelHandler>();
